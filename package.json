@@ -8,5 +8,8 @@
     "test": "node .scripts/inline.cjs --check && node --test tests/*.cjs",
     "inline": "node .scripts/inline.cjs",
     "build": "bash .scripts/build.sh"
+  },
+  "devDependencies": {
+    "ncsender-feeds": "github:tmuka/ncsender-feeds#v0.2.0"
   }
 }

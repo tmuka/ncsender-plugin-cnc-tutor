@@ -46,3 +46,13 @@ test('common sizes all give feeds within the machine\'s max', () => {
   const rows = ctFeedsRows(CT_FEEDS_COMMON, 'hardwood', 12, { maxFeed: 2500 });
   for (const r of rows) for (const s of Object.values(r.styles)) assert.ok(s.feedMm <= 2500 && s.feedMm >= 150, r.name);
 });
+
+test('config.html\'s inlined feeds run without require (the library pasted after tutor-feeds)', () => {
+  const fs = require('fs'), path = require('path'), vm = require('vm');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'config.html'), 'utf8');
+  const block = (name) => { const b = `/* BEGIN ${name} */\n`, i = html.indexOf(b); return html.slice(i + b.length, html.indexOf(`/* END ${name} */`)); };
+  const ctx = { window: {} };
+  vm.runInNewContext(block('lib/tutor-feeds.cjs') + block('ncsender-feeds') + '\nthis.rows = ctFeedsRows(CT_FEEDS_COMMON, "mdf", 19, {});', ctx);
+  assert.equal(ctx.rows.length, CT_FEEDS_COMMON.length);
+  assert.deepEqual(ctx.rows, ctFeedsRows(CT_FEEDS_COMMON, 'mdf', 19, {}));
+});

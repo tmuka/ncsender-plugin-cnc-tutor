@@ -1,7 +1,7 @@
 # CNC Tutor: notes for working on it
 
 An ncSender plugin (`com.tmuka.cnc-tutor`, planned as "CNC Basics") that teaches beginners on their own machine.
-`docs/PLAN.md` is the plan; README.md the user guide. GPL-3.0 (starting feeds copied from QuickCut).
+`docs/PLAN.md` is the plan; README.md the user guide. GPL-3.0 (starting feeds from the ncsender-feeds library, once QuickCut's).
 
 **Rule: it never sends anything to the controller.** `tests/readonly.test.cjs` fails on `send-command`, jog
 APIs or any endpoint beyond firmware, settings, server-state, its own settings and `gcode-files/load-temp`.
@@ -10,13 +10,13 @@ APIs or any endpoint beyond firmware, settings, server-state, its own settings a
 
 | File | What |
 | --- | --- |
-| `config.html` | The dialog: styles, markup, the UI script. `lib/*.cjs` are copied in between `/* BEGIN lib/x.cjs */` markers (one scope: prefix helpers `ct`). |
+| `config.html` | The dialog: styles, markup, the UI script. `lib/*.cjs` and ncsender-feeds' `dist/feeds.global.js` (`window.NcFeeds`) are copied in between `/* BEGIN ... */` markers by `.scripts/inline.cjs` (one scope: prefix helpers `ct`). |
 | `lib/tutor-machine.cjs` | Facts from `/api/firmware` + `/api/settings`, "Where am I" sentences, the tracker (moves = MPos change from Idle to Idle) and the Try it `CHECKS`. |
 | `lib/tutor-lessons.cjs` | `CT_LESSONS` (HTML bodies, `live` blocks, `tryIt`, quiz, docs keys), `CT_DOCS` (docs.ncsender.xyz paths), glossary. |
 | `lib/tutor-figures.cjs` | The lessons' SVGs, colored by CSS classes in config.html. |
 | `lib/tutor-program.cjs` | The practice program and `explainLine`. |
 | `lib/tutor-students.cjs` | Students: migration from 0.1, ids, `applyPatches` (the save merge), "still you?", class progress. |
-| `lib/starting-feeds.cjs` | Copied from QuickCut; keep in step. |
+| `lib/tutor-feeds.cjs` | The Feeds and speeds lesson's table of your bits, on ncsender-feeds' `startingFeeds` (a dev dependency pinned to a tag in package.json: `npm install`, then `npm run inline`). |
 
 ## How Try it works
 
@@ -33,7 +33,7 @@ job is running or paused: ncSender's `load-temp` would replace a running job.
 
 ## Testing
 
-`npm test`. UI: the test kit (`~/Documents/projects/ncsender-plugin-testkit`):
+`npm install` once (the feeds library), then `npm test`. UI: the test kit (`~/Documents/projects/ncsender-plugin-testkit`):
 `openLocal({ config: 'config.html', pluginId: 'com.tmuka.cnc-tutor', settings: {} })`; post
 `{ type: 'server-state-update', state }` messages to simulate moves. The harness has no dialog backdrop, so
 wrap `.plugin-dialog-content` in `.plugin-dialog-backdrop > .plugin-dialog-container > .plugin-dialog` to test
