@@ -1,18 +1,27 @@
-// Copies each lib/*.cjs into config.html between its BEGIN / END markers:
+// Copies the libraries into config.html between their BEGIN / END markers:
 // ncSender runs config.html inline, so it can't load other files.
+// - lib/*.cjs,
+// - ncsender-feeds' browser build (window.NcFeeds: startingFeeds, MATERIALS;
+//   a dev dependency pinned to a release in package.json).
 // `node .scripts/inline.cjs --check` fails when a copy is out of date.
 const fs = require('fs');
 const path = require('path');
 const root = path.join(__dirname, '..');
 const file = path.join(root, 'config.html');
 let html = fs.readFileSync(file, 'utf8');
-const libs = ['lib/tutor-machine.cjs', 'lib/tutor-program.cjs', 'lib/tutor-lessons.cjs', 'lib/tutor-figures.cjs', 'lib/tutor-students.cjs', 'lib/tutor-feeds.cjs', 'lib/starting-feeds.cjs'];
-let stale = [];
-for (const lib of libs) {
+const libs = [
+  'lib/tutor-machine.cjs', 'lib/tutor-program.cjs', 'lib/tutor-lessons.cjs', 'lib/tutor-figures.cjs', 'lib/tutor-students.cjs', 'lib/tutor-feeds.cjs',
+  ['ncsender-feeds', 'node_modules/ncsender-feeds/dist/feeds.global.js']
+].map((l) => (Array.isArray(l) ? l : [l, l]));
+const stale = [];
+for (const [lib, src] of libs) {
   const begin = `/* BEGIN ${lib} */\n`, end = `/* END ${lib} */`;
   const i = html.indexOf(begin), j = html.indexOf(end);
   if (i < 0 || j < i) throw new Error('markers for ' + lib + ' not found');
-  const body = fs.readFileSync(path.join(root, lib), 'utf8');
+  if (!fs.existsSync(path.join(root, src))) throw new Error(src + ' not found: run npm install');
+  let body = fs.readFileSync(path.join(root, src), 'utf8');
+  if (!body.endsWith('\n')) body += '\n';
+  if (/<\/script/i.test(body)) throw new Error(src + ' contains </script>');
   if (html.slice(i + begin.length, j) !== body) stale.push(lib);
   html = html.slice(0, i + begin.length) + body + html.slice(j);
 }

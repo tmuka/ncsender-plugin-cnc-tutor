@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Feeds and speeds: the starting feeds now come from the shared ncsender-feeds library (v0.2.0), the same numbers as the other ncSender plugins. A big bit turns the spindle slower so its chip stays thick at the feed limit (and, once the spindle is at its slowest, feeds past 4000 mm/min up to your machine's max); a tiny bit turns it faster instead of rubbing at 150 mm/min; no pass is deeper than a bit's flutes. The table of your bits says when the spindle speed was changed.
+
 ## 0.2.2: Your bits
 
 - Feeds and speeds: a table of your bits under the chip load calculator. Each end mill, ball nose and compression bit in ncSender's tool table (or common sizes) in the calculator's material, Conservative, Average and Aggressive side by side: feed, plunge, the depth of each pass and how many passes for a Total Depth, and the chip. Notes say what shapes them, and a bar marks a row to look at, such as a flute count the tool table doesn't give. Use puts a bit in the calculator.

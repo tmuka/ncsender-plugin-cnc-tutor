@@ -74,5 +74,5 @@ In ncSender: **Settings › Plugins**, install from the zip on the
 
 ## Credits and license
 
-GPL-3.0. The starting feeds come from [QuickCut](https://github.com/siganberg/ncsender-plugin-quickcut)
-(GPL-3.0). The lessons link to ncSender's documentation; none of its text is copied.
+GPL-3.0. The starting feeds come from [ncsender-feeds](https://github.com/tmuka/ncsender-feeds), which started as
+[QuickCut](https://github.com/siganberg/ncsender-plugin-quickcut)'s (GPL-3.0). The lessons link to ncSender's documentation; none of its text is copied.
